@@ -1,0 +1,2118 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0">
+<title>SetNStone — Fitness Tracker</title>
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,300;0,400;0,500;0,600;1,300;1,400&family=DM+Sans:wght@300;400;500;600&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --lavender: #d8cfe8;
+    --lavender-light: #ede9f5;
+    --lavender-pale: #f5f2fb;
+    --lavender-deep: #b8aad4;
+    --lavender-darker: #9b8cc2;
+    --ivory: #f9f6ef;
+    --ivory-warm: #f2ede0;
+    --olive: #7d8c5c;
+    --olive-light: #a3b07a;
+    --olive-pale: #e8ecdc;
+    --olive-dark: #5a6640;
+    --text-dark: #2d2a35;
+    --text-mid: #5a5568;
+    --text-light: #8a8299;
+    --white: #ffffff;
+    --shadow-soft: 0 4px 24px rgba(155,140,194,0.12);
+    --shadow-card: 0 2px 16px rgba(155,140,194,0.15);
+    --radius-bubble: 20px;
+    --radius-pill: 50px;
+    --radius-card: 16px;
+    --font-display: 'Cormorant Garamond', serif;
+    --font-body: 'DM Sans', sans-serif;
+    --transition: 0.2s ease;
+  }
+
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+
+  body {
+    font-family: var(--font-body);
+    background: var(--lavender-pale);
+    color: var(--text-dark);
+    min-height: 100vh;
+    overflow-x: hidden;
+  }
+
+  /* ===== SCREENS ===== */
+  .screen { display: none; min-height: 100vh; }
+  .screen.active { display: flex; flex-direction: column; }
+
+  /* ===== LOGIN SCREEN ===== */
+  #login-screen {
+    background: linear-gradient(145deg, #ede9f5 0%, #e8ecdc 50%, #f5f2fb 100%);
+    align-items: center;
+    justify-content: center;
+    padding: 2rem;
+    position: relative;
+    overflow: hidden;
+  }
+
+  #login-screen::before {
+    content: '';
+    position: absolute;
+    width: 400px; height: 400px;
+    border-radius: 50%;
+    background: radial-gradient(circle, rgba(216,207,232,0.5) 0%, transparent 70%);
+    top: -100px; right: -100px;
+  }
+
+  #login-screen::after {
+    content: '';
+    position: absolute;
+    width: 300px; height: 300px;
+    border-radius: 50%;
+    background: radial-gradient(circle, rgba(125,140,92,0.15) 0%, transparent 70%);
+    bottom: -50px; left: -50px;
+  }
+
+  .login-card {
+    background: rgba(255,255,255,0.85);
+    backdrop-filter: blur(20px);
+    border-radius: 28px;
+    padding: 3rem 2.5rem;
+    width: 100%;
+    max-width: 420px;
+    box-shadow: 0 20px 60px rgba(155,140,194,0.2);
+    z-index: 1;
+    border: 1px solid rgba(216,207,232,0.5);
+  }
+
+  .brand-logo {
+    text-align: center;
+    margin-bottom: 2.5rem;
+  }
+
+  .brand-logo .logo-icon {
+    width: 64px; height: 64px;
+    background: linear-gradient(135deg, var(--lavender-deep), var(--olive-light));
+    border-radius: 18px;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    margin-bottom: 1rem;
+    font-size: 28px;
+    box-shadow: 0 8px 24px rgba(155,140,194,0.3);
+  }
+
+  .brand-logo h1 {
+    font-family: var(--font-display);
+    font-size: 2.4rem;
+    font-weight: 600;
+    color: var(--text-dark);
+    letter-spacing: 0.02em;
+  }
+
+  .brand-logo p {
+    font-size: 0.82rem;
+    letter-spacing: 0.18em;
+    text-transform: uppercase;
+    color: var(--olive);
+    margin-top: 0.25rem;
+    font-weight: 500;
+  }
+
+  .login-tabs {
+    display: flex;
+    background: var(--lavender-pale);
+    border-radius: var(--radius-pill);
+    padding: 4px;
+    margin-bottom: 2rem;
+  }
+
+  .login-tab {
+    flex: 1;
+    text-align: center;
+    padding: 0.6rem;
+    border-radius: var(--radius-pill);
+    font-size: 0.88rem;
+    font-weight: 500;
+    cursor: pointer;
+    transition: var(--transition);
+    color: var(--text-mid);
+    border: none;
+    background: none;
+    font-family: var(--font-body);
+  }
+
+  .login-tab.active {
+    background: var(--white);
+    color: var(--text-dark);
+    box-shadow: var(--shadow-card);
+  }
+
+  .form-group { margin-bottom: 1.2rem; }
+
+  .form-group label {
+    display: block;
+    font-size: 0.8rem;
+    font-weight: 500;
+    color: var(--text-mid);
+    margin-bottom: 0.5rem;
+    letter-spacing: 0.05em;
+    text-transform: uppercase;
+  }
+
+  .form-group input {
+    width: 100%;
+    padding: 0.9rem 1.1rem;
+    border: 1.5px solid var(--lavender);
+    border-radius: var(--radius-bubble);
+    font-family: var(--font-body);
+    font-size: 0.95rem;
+    color: var(--text-dark);
+    background: var(--ivory);
+    transition: var(--transition);
+    outline: none;
+  }
+
+  .form-group input:focus {
+    border-color: var(--lavender-darker);
+    background: var(--white);
+    box-shadow: 0 0 0 3px rgba(155,140,194,0.12);
+  }
+
+  .btn-primary {
+    width: 100%;
+    padding: 1rem;
+    background: linear-gradient(135deg, var(--lavender-deep) 0%, var(--lavender-darker) 100%);
+    color: var(--white);
+    border: none;
+    border-radius: var(--radius-pill);
+    font-family: var(--font-body);
+    font-size: 0.95rem;
+    font-weight: 600;
+    cursor: pointer;
+    transition: var(--transition);
+    letter-spacing: 0.05em;
+    box-shadow: 0 6px 20px rgba(155,140,194,0.35);
+  }
+
+  .btn-primary:hover { transform: translateY(-1px); box-shadow: 0 8px 28px rgba(155,140,194,0.45); }
+  .btn-primary:active { transform: translateY(0); }
+
+  /* ===== MAIN APP ===== */
+  #app-screen {
+    background: var(--lavender-pale);
+    padding-bottom: 80px;
+  }
+
+  /* ===== TOP BAR ===== */
+  .top-bar {
+    background: rgba(255,255,255,0.9);
+    backdrop-filter: blur(20px);
+    padding: 1.2rem 1.5rem;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    border-bottom: 1px solid rgba(216,207,232,0.4);
+    position: sticky;
+    top: 0;
+    z-index: 100;
+  }
+
+  .top-bar-brand {
+    font-family: var(--font-display);
+    font-size: 1.7rem;
+    font-weight: 600;
+    color: var(--text-dark);
+    letter-spacing: 0.02em;
+  }
+
+  .top-bar-right { display: flex; align-items: center; gap: 0.8rem; }
+
+  .user-avatar {
+    width: 38px; height: 38px;
+    background: linear-gradient(135deg, var(--lavender-deep), var(--olive-light));
+    border-radius: 50%;
+    display: flex; align-items: center; justify-content: center;
+    font-size: 0.9rem; font-weight: 600; color: white;
+    cursor: pointer;
+  }
+
+  /* ===== BOTTOM NAV ===== */
+  .bottom-nav {
+    position: fixed;
+    bottom: 0; left: 0; right: 0;
+    background: rgba(255,255,255,0.95);
+    backdrop-filter: blur(20px);
+    padding: 0.7rem 0.5rem calc(0.7rem + env(safe-area-inset-bottom));
+    display: flex;
+    border-top: 1px solid rgba(216,207,232,0.4);
+    z-index: 100;
+  }
+
+  .nav-item {
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 4px;
+    padding: 0.4rem 0.2rem;
+    border: none;
+    background: none;
+    cursor: pointer;
+    border-radius: 12px;
+    transition: var(--transition);
+    font-family: var(--font-body);
+  }
+
+  .nav-item:hover { background: var(--lavender-light); }
+
+  .nav-icon {
+    width: 24px; height: 24px;
+    display: flex; align-items: center; justify-content: center;
+    font-size: 18px;
+  }
+
+  .nav-label {
+    font-size: 0.68rem;
+    font-weight: 500;
+    color: var(--text-light);
+    letter-spacing: 0.03em;
+  }
+
+  .nav-item.active .nav-icon { color: var(--lavender-darker); }
+  .nav-item.active .nav-label { color: var(--lavender-darker); font-weight: 600; }
+
+  .nav-item.active .nav-dot {
+    width: 4px; height: 4px;
+    background: var(--lavender-darker);
+    border-radius: 50%;
+    margin-top: 2px;
+  }
+
+  /* ===== PAGE VIEWS ===== */
+  .page { display: none; flex: 1; flex-direction: column; overflow-y: auto; }
+  .page.active { display: flex; }
+
+  .page-content { padding: 1.5rem 1.2rem; flex: 1; }
+
+  /* ===== SECTION TITLES ===== */
+  .section-title {
+    font-family: var(--font-display);
+    font-size: 1.5rem;
+    font-weight: 600;
+    color: var(--text-dark);
+    margin-bottom: 0.3rem;
+  }
+
+  .section-sub {
+    font-size: 0.82rem;
+    color: var(--text-light);
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+    margin-bottom: 1.5rem;
+  }
+
+  /* ===== CARDS ===== */
+  .card {
+    background: var(--white);
+    border-radius: var(--radius-bubble);
+    padding: 1.3rem 1.4rem;
+    margin-bottom: 1rem;
+    box-shadow: var(--shadow-card);
+    border: 1px solid rgba(216,207,232,0.3);
+  }
+
+  .card-title {
+    font-family: var(--font-display);
+    font-size: 1.1rem;
+    font-weight: 600;
+    color: var(--text-dark);
+    margin-bottom: 0.4rem;
+  }
+
+  /* ===== DASHBOARD ===== */
+  .greeting-card {
+    background: linear-gradient(135deg, var(--lavender-deep) 0%, var(--lavender-darker) 100%);
+    border-radius: var(--radius-bubble);
+    padding: 1.6rem 1.5rem;
+    margin-bottom: 1.2rem;
+    color: white;
+    box-shadow: 0 8px 32px rgba(155,140,194,0.35);
+    position: relative;
+    overflow: hidden;
+  }
+
+  .greeting-card::after {
+    content: '';
+    position: absolute;
+    right: -20px; top: -20px;
+    width: 120px; height: 120px;
+    border-radius: 50%;
+    background: rgba(255,255,255,0.1);
+  }
+
+  .greeting-card h2 {
+    font-family: var(--font-display);
+    font-size: 1.7rem;
+    font-weight: 500;
+    margin-bottom: 0.2rem;
+  }
+
+  .greeting-card p { font-size: 0.85rem; opacity: 0.85; }
+
+  .stats-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 0.8rem;
+    margin-bottom: 1rem;
+  }
+
+  .stat-card {
+    background: var(--white);
+    border-radius: var(--radius-bubble);
+    padding: 1.1rem;
+    text-align: center;
+    box-shadow: var(--shadow-card);
+    border: 1px solid rgba(216,207,232,0.3);
+  }
+
+  .stat-icon { font-size: 1.6rem; margin-bottom: 0.4rem; }
+  .stat-value { font-family: var(--font-display); font-size: 1.6rem; font-weight: 600; color: var(--text-dark); }
+  .stat-label { font-size: 0.72rem; color: var(--text-light); text-transform: uppercase; letter-spacing: 0.06em; margin-top: 0.2rem; }
+
+  /* ===== WEEK DAY SELECTOR ===== */
+  .week-scroll {
+    display: flex;
+    gap: 0.6rem;
+    overflow-x: auto;
+    padding: 0.3rem 0 0.8rem;
+    scrollbar-width: none;
+    margin-bottom: 1rem;
+  }
+
+  .week-scroll::-webkit-scrollbar { display: none; }
+
+  .day-chip {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 4px;
+    padding: 0.7rem 0.9rem;
+    border-radius: var(--radius-bubble);
+    background: var(--white);
+    border: 1.5px solid rgba(216,207,232,0.4);
+    cursor: pointer;
+    transition: var(--transition);
+    min-width: 56px;
+    flex-shrink: 0;
+    box-shadow: var(--shadow-card);
+  }
+
+  .day-chip.active {
+    background: linear-gradient(135deg, var(--lavender-deep), var(--lavender-darker));
+    border-color: transparent;
+    color: white;
+    box-shadow: 0 4px 16px rgba(155,140,194,0.4);
+  }
+
+  .day-chip.has-workout::after {
+    content: '';
+    width: 5px; height: 5px;
+    border-radius: 50%;
+    background: var(--olive);
+  }
+
+  .day-chip.active.has-workout::after { background: rgba(255,255,255,0.8); }
+
+  .day-abbr { font-size: 0.72rem; font-weight: 500; opacity: 0.7; }
+  .day-num { font-size: 1rem; font-weight: 600; }
+  .day-chip.active .day-abbr, .day-chip.active .day-num { opacity: 1; }
+
+  /* ===== WORKOUT SPLIT ===== */
+  .split-badge {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.4rem;
+    background: var(--lavender-light);
+    color: var(--lavender-darker);
+    padding: 0.35rem 0.9rem;
+    border-radius: var(--radius-pill);
+    font-size: 0.8rem;
+    font-weight: 600;
+    letter-spacing: 0.04em;
+    margin-bottom: 0.8rem;
+    cursor: pointer;
+    border: 1.5px solid rgba(184,170,212,0.3);
+  }
+
+  /* ===== EXERCISE ITEMS ===== */
+  .exercise-item {
+    display: flex;
+    align-items: center;
+    gap: 0.9rem;
+    padding: 0.9rem 0;
+    border-bottom: 1px solid rgba(216,207,232,0.3);
+    transition: var(--transition);
+  }
+
+  .exercise-item:last-child { border-bottom: none; }
+
+  .exercise-check {
+    width: 24px; height: 24px;
+    border-radius: 8px;
+    border: 2px solid var(--lavender-deep);
+    display: flex; align-items: center; justify-content: center;
+    cursor: pointer;
+    flex-shrink: 0;
+    transition: var(--transition);
+    background: transparent;
+  }
+
+  .exercise-check.done {
+    background: linear-gradient(135deg, var(--lavender-deep), var(--olive-light));
+    border-color: transparent;
+  }
+
+  .exercise-check.done::after { content: '✓'; font-size: 13px; color: white; font-weight: 700; }
+
+  .exercise-info { flex: 1; }
+
+  .exercise-name {
+    font-size: 0.95rem;
+    font-weight: 500;
+    color: var(--text-dark);
+    transition: var(--transition);
+  }
+
+  .exercise-item.done-item .exercise-name {
+    text-decoration: line-through;
+    color: var(--text-light);
+  }
+
+  .exercise-meta {
+    font-size: 0.78rem;
+    color: var(--text-light);
+    margin-top: 2px;
+  }
+
+  .pr-badge {
+    background: linear-gradient(135deg, #f6d365, #fda085);
+    color: white;
+    font-size: 0.65rem;
+    font-weight: 700;
+    padding: 2px 7px;
+    border-radius: var(--radius-pill);
+    letter-spacing: 0.05em;
+    text-transform: uppercase;
+  }
+
+  .exercise-actions { display: flex; gap: 0.4rem; }
+
+  .btn-icon {
+    width: 32px; height: 32px;
+    border-radius: 10px;
+    border: none;
+    background: var(--lavender-pale);
+    color: var(--lavender-darker);
+    cursor: pointer;
+    display: flex; align-items: center; justify-content: center;
+    font-size: 14px;
+    transition: var(--transition);
+  }
+
+  .btn-icon:hover { background: var(--lavender-light); }
+
+  /* ===== PR BURST ===== */
+  .pr-burst-overlay {
+    position: fixed;
+    inset: 0;
+    z-index: 9999;
+    display: none;
+    pointer-events: none;
+  }
+
+  .pr-burst-overlay.active { display: block; }
+
+  .pr-burst-msg {
+    position: absolute;
+    top: 50%;
+    left: 50%;
+    transform: translate(-50%, -50%) scale(0);
+    background: linear-gradient(135deg, var(--lavender-deep), var(--olive-light));
+    color: white;
+    padding: 1.5rem 2.5rem;
+    border-radius: var(--radius-bubble);
+    text-align: center;
+    box-shadow: 0 20px 60px rgba(155,140,194,0.5);
+    animation: prPop 2.5s ease forwards;
+    pointer-events: none;
+  }
+
+  .pr-burst-msg h3 { font-family: var(--font-display); font-size: 2rem; font-weight: 600; }
+  .pr-burst-msg p { font-size: 0.9rem; opacity: 0.9; margin-top: 0.3rem; }
+
+  @keyframes prPop {
+    0% { transform: translate(-50%, -50%) scale(0); opacity: 0; }
+    15% { transform: translate(-50%, -50%) scale(1.1); opacity: 1; }
+    25% { transform: translate(-50%, -50%) scale(0.97); }
+    35% { transform: translate(-50%, -50%) scale(1.02); }
+    70% { transform: translate(-50%, -50%) scale(1); opacity: 1; }
+    100% { transform: translate(-50%, -50%) scale(0.9); opacity: 0; }
+  }
+
+  .confetti-piece {
+    position: absolute;
+    width: 10px; height: 10px;
+    border-radius: 2px;
+    animation: confettiFall 2.5s ease forwards;
+  }
+
+  @keyframes confettiFall {
+    0% { transform: translateY(-20px) rotate(0deg); opacity: 1; }
+    100% { transform: translateY(100vh) rotate(720deg); opacity: 0; }
+  }
+
+  /* ===== WATER & PROTEIN TRACKER ===== */
+  .tracker-row {
+    display: flex;
+    align-items: center;
+    gap: 1rem;
+    margin-bottom: 0.8rem;
+  }
+
+  .tracker-label {
+    font-size: 0.82rem;
+    font-weight: 500;
+    color: var(--text-mid);
+    width: 70px;
+    flex-shrink: 0;
+  }
+
+  .tracker-bar-wrap { flex: 1; }
+
+  .tracker-bar {
+    height: 10px;
+    background: var(--lavender-light);
+    border-radius: var(--radius-pill);
+    overflow: hidden;
+  }
+
+  .tracker-fill {
+    height: 100%;
+    border-radius: var(--radius-pill);
+    transition: width 0.5s ease;
+  }
+
+  .tracker-fill.water { background: linear-gradient(90deg, #a8d8ea, #6bc5e3); }
+  .tracker-fill.protein { background: linear-gradient(90deg, var(--olive-light), var(--olive)); }
+
+  .tracker-value {
+    font-size: 0.8rem;
+    font-weight: 600;
+    color: var(--text-dark);
+    min-width: 80px;
+    text-align: right;
+  }
+
+  /* ===== INPUT ROW ===== */
+  .input-row {
+    display: flex;
+    gap: 0.6rem;
+    margin-top: 0.8rem;
+    align-items: center;
+  }
+
+  .input-row input {
+    flex: 1;
+    padding: 0.65rem 1rem;
+    border: 1.5px solid var(--lavender);
+    border-radius: var(--radius-bubble);
+    font-family: var(--font-body);
+    font-size: 0.9rem;
+    color: var(--text-dark);
+    background: var(--ivory);
+    outline: none;
+  }
+
+  .input-row input:focus {
+    border-color: var(--lavender-darker);
+    background: var(--white);
+  }
+
+  .btn-add {
+    padding: 0.65rem 1.1rem;
+    background: linear-gradient(135deg, var(--lavender-deep), var(--lavender-darker));
+    color: white;
+    border: none;
+    border-radius: var(--radius-bubble);
+    font-family: var(--font-body);
+    font-size: 0.85rem;
+    font-weight: 600;
+    cursor: pointer;
+    transition: var(--transition);
+    white-space: nowrap;
+  }
+
+  .btn-add:hover { opacity: 0.9; transform: translateY(-1px); }
+
+  .btn-add.olive {
+    background: linear-gradient(135deg, var(--olive-light), var(--olive));
+  }
+
+  /* ===== SUPPLEMENTS ===== */
+  .supplement-item {
+    display: flex;
+    align-items: center;
+    gap: 0.8rem;
+    padding: 0.8rem 0;
+    border-bottom: 1px solid rgba(216,207,232,0.3);
+  }
+
+  .supplement-item:last-child { border-bottom: none; }
+
+  .streak-badge {
+    display: flex;
+    align-items: center;
+    gap: 3px;
+    background: var(--olive-pale);
+    color: var(--olive-dark);
+    padding: 3px 8px;
+    border-radius: var(--radius-pill);
+    font-size: 0.72rem;
+    font-weight: 700;
+  }
+
+  /* ===== CARDIO ===== */
+  .cardio-entry {
+    display: flex;
+    align-items: center;
+    gap: 0.8rem;
+    padding: 0.8rem 0;
+    border-bottom: 1px solid rgba(216,207,232,0.3);
+  }
+
+  .cardio-entry:last-child { border-bottom: none; }
+
+  .cardio-icon {
+    width: 38px; height: 38px;
+    border-radius: 12px;
+    background: var(--lavender-light);
+    display: flex; align-items: center; justify-content: center;
+    font-size: 18px;
+    flex-shrink: 0;
+  }
+
+  .timestamp {
+    font-size: 0.72rem;
+    color: var(--text-light);
+    background: var(--lavender-pale);
+    padding: 2px 8px;
+    border-radius: var(--radius-pill);
+    white-space: nowrap;
+  }
+
+  /* ===== PROGRESS PHOTOS ===== */
+  .photos-grid {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 0.6rem;
+    margin-bottom: 1rem;
+  }
+
+  .photo-thumb {
+    aspect-ratio: 1;
+    border-radius: 14px;
+    overflow: hidden;
+    background: var(--lavender-light);
+    display: flex; align-items: center; justify-content: center;
+    cursor: pointer;
+    position: relative;
+    border: 1.5px solid rgba(216,207,232,0.4);
+  }
+
+  .photo-thumb img {
+    width: 100%; height: 100%;
+    object-fit: cover;
+  }
+
+  .photo-thumb .photo-date {
+    position: absolute;
+    bottom: 4px; left: 0; right: 0;
+    text-align: center;
+    font-size: 0.62rem;
+    color: white;
+    background: rgba(0,0,0,0.35);
+    padding: 2px 0;
+    border-radius: 0 0 12px 12px;
+  }
+
+  .add-photo-btn {
+    aspect-ratio: 1;
+    border-radius: 14px;
+    border: 2px dashed var(--lavender-deep);
+    background: var(--lavender-pale);
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 4px;
+    cursor: pointer;
+    transition: var(--transition);
+    color: var(--lavender-darker);
+    font-size: 0.72rem;
+    font-weight: 500;
+  }
+
+  .add-photo-btn:hover { background: var(--lavender-light); }
+  .add-photo-btn .plus { font-size: 22px; line-height: 1; }
+
+  /* ===== MODAL ===== */
+  .modal-overlay {
+    position: fixed;
+    inset: 0;
+    background: rgba(45,42,53,0.55);
+    z-index: 500;
+    display: none;
+    align-items: flex-end;
+    justify-content: center;
+    backdrop-filter: blur(4px);
+  }
+
+  .modal-overlay.active { display: flex; }
+
+  .modal-sheet {
+    background: var(--white);
+    border-radius: 28px 28px 0 0;
+    padding: 1.5rem 1.5rem calc(1.5rem + env(safe-area-inset-bottom));
+    width: 100%;
+    max-width: 500px;
+    max-height: 80vh;
+    overflow-y: auto;
+    animation: slideUp 0.3s ease;
+  }
+
+  @keyframes slideUp {
+    from { transform: translateY(100%); }
+    to { transform: translateY(0); }
+  }
+
+  .modal-handle {
+    width: 40px; height: 4px;
+    background: var(--lavender);
+    border-radius: 2px;
+    margin: 0 auto 1.2rem;
+  }
+
+  .modal-title {
+    font-family: var(--font-display);
+    font-size: 1.4rem;
+    font-weight: 600;
+    color: var(--text-dark);
+    margin-bottom: 1.2rem;
+  }
+
+  .modal-input {
+    width: 100%;
+    padding: 0.85rem 1.1rem;
+    border: 1.5px solid var(--lavender);
+    border-radius: var(--radius-bubble);
+    font-family: var(--font-body);
+    font-size: 0.95rem;
+    color: var(--text-dark);
+    background: var(--ivory);
+    outline: none;
+    margin-bottom: 0.8rem;
+  }
+
+  .modal-input:focus {
+    border-color: var(--lavender-darker);
+    background: var(--white);
+  }
+
+  .modal-actions {
+    display: flex;
+    gap: 0.8rem;
+    margin-top: 1rem;
+  }
+
+  .btn-cancel {
+    flex: 1;
+    padding: 0.9rem;
+    background: var(--lavender-pale);
+    color: var(--text-mid);
+    border: none;
+    border-radius: var(--radius-pill);
+    font-family: var(--font-body);
+    font-size: 0.9rem;
+    font-weight: 500;
+    cursor: pointer;
+  }
+
+  .btn-confirm {
+    flex: 1;
+    padding: 0.9rem;
+    background: linear-gradient(135deg, var(--lavender-deep), var(--lavender-darker));
+    color: white;
+    border: none;
+    border-radius: var(--radius-pill);
+    font-family: var(--font-body);
+    font-size: 0.9rem;
+    font-weight: 600;
+    cursor: pointer;
+  }
+
+  /* ===== SELECT SPLIT ===== */
+  .split-option {
+    padding: 0.9rem 1.1rem;
+    border: 1.5px solid rgba(216,207,232,0.4);
+    border-radius: var(--radius-bubble);
+    margin-bottom: 0.6rem;
+    cursor: pointer;
+    transition: var(--transition);
+    font-size: 0.92rem;
+    font-weight: 500;
+    color: var(--text-dark);
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+  }
+
+  .split-option:hover { background: var(--lavender-pale); }
+  .split-option.selected { background: var(--lavender-light); border-color: var(--lavender-deep); color: var(--lavender-darker); }
+
+  /* ===== TAGS ===== */
+  .tag {
+    display: inline-flex;
+    padding: 3px 10px;
+    border-radius: var(--radius-pill);
+    font-size: 0.72rem;
+    font-weight: 600;
+    letter-spacing: 0.04em;
+  }
+
+  .tag.cardio { background: var(--lavender-light); color: var(--lavender-darker); }
+  .tag.walk { background: var(--olive-pale); color: var(--olive-dark); }
+
+  /* ===== PROFILE PAGE ===== */
+  .profile-header {
+    display: flex;
+    align-items: center;
+    gap: 1.2rem;
+    margin-bottom: 1.5rem;
+  }
+
+  .profile-avatar {
+    width: 72px; height: 72px;
+    border-radius: 50%;
+    background: linear-gradient(135deg, var(--lavender-deep), var(--olive-light));
+    display: flex; align-items: center; justify-content: center;
+    font-size: 1.6rem; font-weight: 600; color: white;
+    position: relative;
+    cursor: pointer;
+    overflow: hidden;
+  }
+
+  .profile-avatar img { width: 100%; height: 100%; object-fit: cover; }
+
+  .profile-name {
+    font-family: var(--font-display);
+    font-size: 1.5rem;
+    font-weight: 600;
+  }
+
+  .profile-since { font-size: 0.8rem; color: var(--text-light); }
+
+  /* ===== TOGGLE ===== */
+  .toggle-row {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 0.7rem 0;
+    border-bottom: 1px solid rgba(216,207,232,0.3);
+  }
+
+  .toggle-row:last-child { border-bottom: none; }
+
+  .toggle-label { font-size: 0.9rem; font-weight: 500; color: var(--text-dark); }
+
+  .toggle {
+    width: 44px; height: 24px;
+    background: var(--lavender-light);
+    border-radius: 12px;
+    position: relative;
+    cursor: pointer;
+    transition: var(--transition);
+    border: none;
+  }
+
+  .toggle.on { background: linear-gradient(135deg, var(--lavender-deep), var(--lavender-darker)); }
+
+  .toggle::after {
+    content: '';
+    width: 18px; height: 18px;
+    background: white;
+    border-radius: 50%;
+    position: absolute;
+    top: 3px; left: 3px;
+    transition: var(--transition);
+    box-shadow: 0 1px 4px rgba(0,0,0,0.2);
+  }
+
+  .toggle.on::after { left: 23px; }
+
+  /* ===== EMPTY STATE ===== */
+  .empty-state {
+    text-align: center;
+    padding: 2.5rem 1rem;
+    color: var(--text-light);
+  }
+
+  .empty-state .empty-icon { font-size: 2.5rem; margin-bottom: 0.8rem; }
+  .empty-state p { font-size: 0.88rem; }
+
+  /* Scrollbar */
+  * { scrollbar-width: thin; scrollbar-color: var(--lavender) transparent; }
+  ::-webkit-scrollbar { width: 4px; }
+  ::-webkit-scrollbar-thumb { background: var(--lavender); border-radius: 2px; }
+
+  /* Misc */
+  select.modal-input {
+    appearance: none;
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='8' viewBox='0 0 12 8'%3E%3Cpath d='M1 1l5 5 5-5' stroke='%239b8cc2' fill='none' stroke-width='1.5' stroke-linecap='round'/%3E%3C/svg%3E");
+    background-repeat: no-repeat;
+    background-position: right 1rem center;
+    padding-right: 2.5rem;
+  }
+
+  .sets-editor { margin-top: 0.8rem; }
+  .set-row {
+    display: flex;
+    gap: 0.5rem;
+    align-items: center;
+    margin-bottom: 0.5rem;
+  }
+  .set-row input {
+    flex: 1;
+    padding: 0.5rem 0.7rem;
+    border: 1.5px solid var(--lavender);
+    border-radius: 12px;
+    font-size: 0.85rem;
+    font-family: var(--font-body);
+    background: var(--ivory);
+    outline: none;
+    color: var(--text-dark);
+    text-align: center;
+  }
+  .set-row-label { font-size: 0.75rem; color: var(--text-light); font-weight: 500; width: 28px; text-align: center; }
+
+  #file-input { display: none; }
+
+  .log-out-btn {
+    width: 100%;
+    padding: 0.9rem;
+    background: transparent;
+    color: #d44;
+    border: 1.5px solid rgba(220,80,80,0.3);
+    border-radius: var(--radius-pill);
+    font-family: var(--font-body);
+    font-size: 0.9rem;
+    font-weight: 600;
+    cursor: pointer;
+    margin-top: 0.8rem;
+    transition: var(--transition);
+  }
+  .log-out-btn:hover { background: rgba(220,80,80,0.05); }
+</style>
+</head>
+<body>
+
+<!-- ===== LOGIN SCREEN ===== -->
+<div id="login-screen" class="screen active">
+  <div class="login-card">
+    <div class="brand-logo">
+      <div class="logo-icon">🪨</div>
+      <h1>SetNStone</h1>
+      <p>Your fitness, locked in</p>
+    </div>
+    <div class="login-tabs">
+      <button class="login-tab active" onclick="switchLoginTab('login')">Sign In</button>
+      <button class="login-tab" onclick="switchLoginTab('signup')">Create Account</button>
+    </div>
+    <div id="login-form">
+      <div class="form-group">
+        <label>Username</label>
+        <input type="text" id="login-username" placeholder="Enter your username">
+      </div>
+      <div class="form-group">
+        <label>Password</label>
+        <input type="password" id="login-password" placeholder="Enter your password">
+      </div>
+      <div id="login-error" style="color:#d44;font-size:0.82rem;margin-bottom:0.8rem;display:none;text-align:center;"></div>
+      <button class="btn-primary" onclick="loginUser()">Sign In</button>
+    </div>
+    <div id="signup-form" style="display:none;">
+      <div class="form-group">
+        <label>Display Name</label>
+        <input type="text" id="signup-name" placeholder="How should we call you?">
+      </div>
+      <div class="form-group">
+        <label>Username</label>
+        <input type="text" id="signup-username" placeholder="Choose a username">
+      </div>
+      <div class="form-group">
+        <label>Password</label>
+        <input type="password" id="signup-password" placeholder="Create a password">
+      </div>
+      <div id="signup-error" style="color:#d44;font-size:0.82rem;margin-bottom:0.8rem;display:none;text-align:center;"></div>
+      <button class="btn-primary" onclick="signupUser()">Create Account</button>
+    </div>
+  </div>
+</div>
+
+<!-- ===== MAIN APP ===== -->
+<div id="app-screen" class="screen">
+  <div class="top-bar">
+    <div class="top-bar-brand">SetNStone</div>
+    <div class="top-bar-right">
+      <div class="user-avatar" id="user-avatar-top" onclick="goToPage('profile')">?</div>
+    </div>
+  </div>
+
+  <!-- ===== DASHBOARD PAGE ===== -->
+  <div id="page-dashboard" class="page active">
+    <div class="page-content">
+      <div class="greeting-card">
+        <h2 id="greeting-text">Good morning 👋</h2>
+        <p id="greeting-sub">Let's crush today's session</p>
+      </div>
+      <div class="stats-grid">
+        <div class="stat-card">
+          <div class="stat-icon">🔥</div>
+          <div class="stat-value" id="dash-streak">0</div>
+          <div class="stat-label">Day Streak</div>
+        </div>
+        <div class="stat-card">
+          <div class="stat-icon">💪</div>
+          <div class="stat-value" id="dash-workouts">0</div>
+          <div class="stat-label">This Week</div>
+        </div>
+        <div class="stat-card">
+          <div class="stat-icon">💧</div>
+          <div class="stat-value" id="dash-water">0</div>
+          <div class="stat-label">Oz Today</div>
+        </div>
+        <div class="stat-card">
+          <div class="stat-icon">🥩</div>
+          <div class="stat-value" id="dash-protein">0g</div>
+          <div class="stat-label">Protein Today</div>
+        </div>
+      </div>
+
+      <!-- Today's Quick Overview -->
+      <div class="card">
+        <div class="card-title">Today's Focus</div>
+        <div id="today-split-preview" style="color:var(--text-light);font-size:0.88rem;margin-top:0.3rem;">
+          Set your split in the Workout tab →
+        </div>
+      </div>
+
+      <!-- Supplement Streaks Preview -->
+      <div class="card">
+        <div class="card-title" style="margin-bottom:0.8rem;">Supplement Streaks 🏆</div>
+        <div id="dash-supplements">
+          <div class="empty-state" style="padding:1rem 0;">
+            <p>No supplements tracked yet</p>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ===== WORKOUT PAGE ===== -->
+  <div id="page-workout" class="page">
+    <div class="page-content">
+      <div class="section-title">Workout</div>
+      <div class="section-sub">This week's split</div>
+
+      <!-- Week Day Selector -->
+      <div class="week-scroll" id="week-scroll"></div>
+
+      <!-- Current Day Card -->
+      <div class="card" id="workout-day-card">
+        <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:0.8rem;">
+          <div>
+            <div class="card-title" id="workout-day-name">Monday</div>
+            <div class="split-badge" id="split-badge" onclick="openSplitModal()">
+              <span id="split-badge-text">Rest Day</span>
+              <span style="font-size:10px;">✏️</span>
+            </div>
+          </div>
+          <button class="btn-icon" onclick="openAddExerciseModal()" style="width:38px;height:38px;font-size:18px;background:var(--lavender-light);">+</button>
+        </div>
+        <div id="exercise-list">
+          <div class="empty-state">
+            <div class="empty-icon">🏋️</div>
+            <p>No exercises yet — tap + to add</p>
+          </div>
+        </div>
+      </div>
+
+      <!-- Cardio & Walks -->
+      <div class="card">
+        <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:0.8rem;">
+          <div class="card-title">Cardio & Walks 🚶</div>
+          <button class="btn-icon" onclick="openCardioModal()" style="width:34px;height:34px;font-size:16px;background:var(--olive-pale);color:var(--olive);">+</button>
+        </div>
+        <div id="cardio-list">
+          <div class="empty-state" style="padding:0.5rem 0;"><p>No cardio logged today</p></div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ===== NUTRITION PAGE ===== -->
+  <div id="page-nutrition" class="page">
+    <div class="page-content">
+      <div class="section-title">Nutrition</div>
+      <div class="section-sub">Daily intake</div>
+
+      <!-- Water Tracker -->
+      <div class="card">
+        <div class="card-title" style="margin-bottom:0.4rem;">💧 Water Intake</div>
+        <div style="font-size:0.8rem;color:var(--text-light);margin-bottom:1rem;">Goal: <span id="water-goal-display">1 gallon (128 oz)</span></div>
+        <div class="tracker-row">
+          <span class="tracker-label">Today</span>
+          <div class="tracker-bar-wrap">
+            <div class="tracker-bar">
+              <div class="tracker-fill water" id="water-fill" style="width:0%"></div>
+            </div>
+          </div>
+          <span class="tracker-value" id="water-value">0 / 128 oz</span>
+        </div>
+        <div style="font-size:0.85rem;font-weight:600;color:var(--text-dark);margin:0.6rem 0 0.2rem;" id="water-gallons">0 / 1.0 gal</div>
+        <div class="input-row">
+          <input type="number" id="water-input" placeholder="oz to add" min="1">
+          <button class="btn-add" onclick="addWater()">+ Add</button>
+        </div>
+        <div style="display:flex;gap:0.4rem;margin-top:0.6rem;flex-wrap:wrap;">
+          <button class="btn-icon" style="padding:0.4rem 0.9rem;width:auto;font-size:0.8rem;background:var(--lavender-pale);" onclick="quickAddWater(8)">+8 oz</button>
+          <button class="btn-icon" style="padding:0.4rem 0.9rem;width:auto;font-size:0.8rem;background:var(--lavender-pale);" onclick="quickAddWater(16)">+16 oz</button>
+          <button class="btn-icon" style="padding:0.4rem 0.9rem;width:auto;font-size:0.8rem;background:var(--lavender-pale);" onclick="quickAddWater(32)">+32 oz</button>
+        </div>
+      </div>
+
+      <!-- Protein Tracker -->
+      <div class="card">
+        <div class="card-title" style="margin-bottom:0.4rem;">🥩 Protein Intake</div>
+        <div style="font-size:0.8rem;color:var(--text-light);margin-bottom:1rem;">Goal: <span id="protein-goal-display">150g</span></div>
+        <div class="tracker-row">
+          <span class="tracker-label">Today</span>
+          <div class="tracker-bar-wrap">
+            <div class="tracker-bar">
+              <div class="tracker-fill protein" id="protein-fill" style="width:0%"></div>
+            </div>
+          </div>
+          <span class="tracker-value" id="protein-value">0 / 150g</span>
+        </div>
+        <div class="input-row">
+          <input type="number" id="protein-input" placeholder="grams to add" min="1">
+          <button class="btn-add olive" onclick="addProtein()">+ Add</button>
+        </div>
+      </div>
+
+      <!-- Nutrition Goals -->
+      <div class="card">
+        <div class="card-title" style="margin-bottom:0.8rem;">⚙️ Set Goals</div>
+        <div class="form-group" style="margin-bottom:0.8rem;">
+          <label style="font-size:0.78rem;color:var(--text-mid);display:block;margin-bottom:0.4rem;font-weight:500;letter-spacing:0.05em;text-transform:uppercase;">Daily Water Goal (oz)</label>
+          <div style="display:flex;gap:0.6rem;">
+            <input type="number" id="water-goal-input" class="modal-input" style="margin:0;flex:1;" placeholder="128">
+            <button class="btn-add" onclick="saveNutritionGoals()">Save</button>
+          </div>
+        </div>
+        <div class="form-group">
+          <label style="font-size:0.78rem;color:var(--text-mid);display:block;margin-bottom:0.4rem;font-weight:500;letter-spacing:0.05em;text-transform:uppercase;">Daily Protein Goal (g)</label>
+          <div style="display:flex;gap:0.6rem;">
+            <input type="number" id="protein-goal-input" class="modal-input" style="margin:0;flex:1;" placeholder="150">
+            <button class="btn-add olive" onclick="saveNutritionGoals()">Save</button>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ===== SUPPLEMENTS PAGE ===== -->
+  <div id="page-supplements" class="page">
+    <div class="page-content">
+      <div class="section-title">Supplements</div>
+      <div class="section-sub">Daily tracking & streaks</div>
+
+      <div class="card">
+        <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:0.8rem;">
+          <div class="card-title">My Supplements</div>
+          <button class="btn-icon" onclick="openAddSupplementModal()" style="width:34px;height:34px;font-size:16px;background:var(--olive-pale);color:var(--olive);">+</button>
+        </div>
+        <div id="supplement-list">
+          <div class="empty-state">
+            <div class="empty-icon">💊</div>
+            <p>Add your supplements to track streaks</p>
+          </div>
+        </div>
+      </div>
+
+      <div class="card" style="background:var(--olive-pale);border-color:rgba(125,140,92,0.2);">
+        <div class="card-title" style="color:var(--olive-dark);">💡 Supplement Tips</div>
+        <p style="font-size:0.83rem;color:var(--olive);margin-top:0.4rem;line-height:1.6;">
+          Take creatine consistently for best results — even on rest days. Mark each supplement daily to build and maintain your streak. 🔥
+        </p>
+      </div>
+    </div>
+  </div>
+
+  <!-- ===== PROGRESS PAGE ===== -->
+  <div id="page-progress" class="page">
+    <div class="page-content">
+      <div class="section-title">Progress</div>
+      <div class="section-sub">Photos & milestones</div>
+
+      <div class="card">
+        <div class="card-title" style="margin-bottom:0.8rem;">📸 Progress Photos</div>
+        <div class="photos-grid" id="photos-grid">
+          <div class="add-photo-btn" onclick="triggerPhotoUpload()">
+            <span class="plus">+</span>
+            <span>Add Photo</span>
+          </div>
+        </div>
+        <input type="file" id="file-input" accept="image/*" onchange="handlePhotoUpload(event)">
+      </div>
+
+      <!-- PR Records -->
+      <div class="card">
+        <div class="card-title" style="margin-bottom:0.8rem;">🏆 Personal Records</div>
+        <div id="pr-list">
+          <div class="empty-state" style="padding:1rem 0;">
+            <p>Log workouts with weights to track PRs</p>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ===== PROFILE PAGE ===== -->
+  <div id="page-profile" class="page">
+    <div class="page-content">
+      <div class="profile-header">
+        <div class="profile-avatar" id="profile-avatar-display" onclick="triggerAvatarUpload()">
+          <span id="profile-avatar-initials">?</span>
+          <img id="profile-avatar-img" style="display:none;position:absolute;inset:0;border-radius:50%;">
+        </div>
+        <div>
+          <div class="profile-name" id="profile-name-display">—</div>
+          <div class="profile-since" id="profile-since">Member since today</div>
+        </div>
+      </div>
+      <input type="file" id="avatar-input" accept="image/*" style="display:none" onchange="handleAvatarUpload(event)">
+
+      <div class="card">
+        <div class="card-title" style="margin-bottom:0.8rem;">Profile Settings</div>
+        <div class="form-group">
+          <label style="font-size:0.78rem;color:var(--text-mid);display:block;margin-bottom:0.4rem;font-weight:500;letter-spacing:0.05em;text-transform:uppercase;">Display Name</label>
+          <input type="text" class="modal-input" id="edit-display-name" style="margin-bottom:0;">
+        </div>
+        <div class="form-group" style="margin-top:0.8rem;">
+          <button class="btn-add" onclick="saveProfileName()" style="border-radius:var(--radius-pill);padding:0.7rem 1.5rem;">Save Changes</button>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="card-title" style="margin-bottom:0.8rem;">Preferences</div>
+        <div class="toggle-row">
+          <span class="toggle-label">Dark Mode</span>
+          <button class="toggle" id="dark-toggle" onclick="toggleDarkMode(this)"></button>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="card-title" style="margin-bottom:0.4rem;">About SetNStone</div>
+        <p style="font-size:0.83rem;color:var(--text-light);line-height:1.6;">Version 1.0 · Built to keep your progress set in stone.</p>
+      </div>
+
+      <button class="log-out-btn" onclick="logoutUser()">Sign Out</button>
+    </div>
+  </div>
+
+  <!-- ===== BOTTOM NAV ===== -->
+  <nav class="bottom-nav">
+    <button class="nav-item active" onclick="goToPage('dashboard')">
+      <div class="nav-icon">🏠</div>
+      <div class="nav-label">Home</div>
+    </button>
+    <button class="nav-item" onclick="goToPage('workout')">
+      <div class="nav-icon">💪</div>
+      <div class="nav-label">Workout</div>
+    </button>
+    <button class="nav-item" onclick="goToPage('nutrition')">
+      <div class="nav-icon">💧</div>
+      <div class="nav-label">Nutrition</div>
+    </button>
+    <button class="nav-item" onclick="goToPage('supplements')">
+      <div class="nav-icon">💊</div>
+      <div class="nav-label">Supps</div>
+    </button>
+    <button class="nav-item" onclick="goToPage('progress')">
+      <div class="nav-icon">📸</div>
+      <div class="nav-label">Progress</div>
+    </button>
+  </nav>
+</div>
+
+<!-- ===== MODALS ===== -->
+
+<!-- Split Modal -->
+<div class="modal-overlay" id="split-modal">
+  <div class="modal-sheet">
+    <div class="modal-handle"></div>
+    <div class="modal-title">Set Workout Split</div>
+    <div id="split-options-list"></div>
+    <div style="margin-top:0.8rem;">
+      <div style="font-size:0.8rem;color:var(--text-mid);margin-bottom:0.4rem;font-weight:500;">Or type custom:</div>
+      <input type="text" class="modal-input" id="custom-split-input" placeholder="e.g. Upper Body, Pull Day, etc.">
+    </div>
+    <div class="modal-actions">
+      <button class="btn-cancel" onclick="closeModal('split-modal')">Cancel</button>
+      <button class="btn-confirm" onclick="saveSplit()">Save</button>
+    </div>
+  </div>
+</div>
+
+<!-- Add Exercise Modal -->
+<div class="modal-overlay" id="add-exercise-modal">
+  <div class="modal-sheet">
+    <div class="modal-handle"></div>
+    <div class="modal-title">Add Exercise</div>
+    <input type="text" class="modal-input" id="ex-name" placeholder="Exercise name (e.g. Bench Press)">
+    <div style="display:grid;grid-template-columns:1fr 1fr;gap:0.6rem;">
+      <input type="number" class="modal-input" id="ex-sets" placeholder="Sets" min="1">
+      <input type="number" class="modal-input" id="ex-reps" placeholder="Reps" min="1">
+    </div>
+    <input type="number" class="modal-input" id="ex-weight" placeholder="Weight (lbs) — optional">
+    <div class="modal-actions">
+      <button class="btn-cancel" onclick="closeModal('add-exercise-modal')">Cancel</button>
+      <button class="btn-confirm" onclick="addExercise()">Add</button>
+    </div>
+  </div>
+</div>
+
+<!-- Edit Exercise Modal -->
+<div class="modal-overlay" id="edit-exercise-modal">
+  <div class="modal-sheet">
+    <div class="modal-handle"></div>
+    <div class="modal-title">Edit Exercise</div>
+    <input type="hidden" id="edit-ex-index">
+    <input type="text" class="modal-input" id="edit-ex-name" placeholder="Exercise name">
+    <div style="display:grid;grid-template-columns:1fr 1fr;gap:0.6rem;">
+      <input type="number" class="modal-input" id="edit-ex-sets" placeholder="Sets">
+      <input type="number" class="modal-input" id="edit-ex-reps" placeholder="Reps">
+    </div>
+    <input type="number" class="modal-input" id="edit-ex-weight" placeholder="Weight (lbs)">
+    <div class="modal-actions">
+      <button class="btn-cancel" onclick="closeModal('edit-exercise-modal')">Cancel</button>
+      <button class="btn-confirm" onclick="saveEditExercise()">Save</button>
+    </div>
+  </div>
+</div>
+
+<!-- Cardio Modal -->
+<div class="modal-overlay" id="cardio-modal">
+  <div class="modal-sheet">
+    <div class="modal-handle"></div>
+    <div class="modal-title">Log Cardio / Walk</div>
+    <select class="modal-input" id="cardio-type">
+      <option value="cardio">🏃 Cardio</option>
+      <option value="walk">🚶 Walk</option>
+      <option value="bike">🚲 Bike</option>
+      <option value="swim">🏊 Swim</option>
+    </select>
+    <input type="text" class="modal-input" id="cardio-desc" placeholder="Description (e.g. Treadmill run)">
+    <div style="display:grid;grid-template-columns:1fr 1fr;gap:0.6rem;">
+      <input type="number" class="modal-input" id="cardio-duration" placeholder="Duration (min)">
+      <input type="number" class="modal-input" id="cardio-distance" placeholder="Distance (mi) optional">
+    </div>
+    <div class="modal-actions">
+      <button class="btn-cancel" onclick="closeModal('cardio-modal')">Cancel</button>
+      <button class="btn-confirm" onclick="addCardio()">Log</button>
+    </div>
+  </div>
+</div>
+
+<!-- Add Supplement Modal -->
+<div class="modal-overlay" id="add-supplement-modal">
+  <div class="modal-sheet">
+    <div class="modal-handle"></div>
+    <div class="modal-title">Add Supplement</div>
+    <input type="text" class="modal-input" id="supp-name" placeholder="Supplement name (e.g. Creatine)">
+    <input type="text" class="modal-input" id="supp-dose" placeholder="Dose (e.g. 5g, 2 capsules)">
+    <div class="modal-actions">
+      <button class="btn-cancel" onclick="closeModal('add-supplement-modal')">Cancel</button>
+      <button class="btn-confirm" onclick="addSupplement()">Add</button>
+    </div>
+  </div>
+</div>
+
+<!-- PR Burst Overlay -->
+<div class="pr-burst-overlay" id="pr-burst">
+  <div class="pr-burst-msg">
+    <h3>🏆 New PR!</h3>
+    <p id="pr-burst-text">You hit a personal record!</p>
+  </div>
+</div>
+
+<script>
+// ============================================================
+// DATA LAYER — per-user localStorage
+// ============================================================
+let currentUser = null;
+
+function getKey(key) { return `sns_${currentUser}_${key}`; }
+function save(key, val) { localStorage.setItem(getKey(key), JSON.stringify(val)); }
+function load(key, fallback) {
+  const v = localStorage.getItem(getKey(key));
+  return v !== null ? JSON.parse(v) : fallback;
+}
+
+const today = () => new Date().toISOString().split('T')[0];
+const todayDow = () => ['Sun','Mon','Tue','Wed','Thu','Fri','Sat'][new Date().getDay()];
+const DAYS = ['Mon','Tue','Wed','Thu','Fri','Sat','Sun'];
+const SPLITS = ['Push','Pull','Legs','Upper Body','Lower Body','Full Body','Chest & Tris','Back & Bis','Shoulders','Arms','Glutes & Hams','Core','Rest Day'];
+const ICONS = { cardio:'🏃', walk:'🚶', bike:'🚲', swim:'🏊' };
+
+// ============================================================
+// AUTH
+// ============================================================
+function switchLoginTab(tab) {
+  document.querySelectorAll('.login-tab').forEach((t,i) => t.classList.toggle('active', (i===0 && tab==='login') || (i===1 && tab==='signup')));
+  document.getElementById('login-form').style.display = tab==='login' ? '' : 'none';
+  document.getElementById('signup-form').style.display = tab==='signup' ? '' : 'none';
+}
+
+function loginUser() {
+  const user = document.getElementById('login-username').value.trim().toLowerCase();
+  const pass = document.getElementById('login-password').value;
+  if (!user || !pass) { showError('login-error','Please fill in all fields'); return; }
+  const users = JSON.parse(localStorage.getItem('sns_users') || '{}');
+  if (!users[user] || users[user].password !== pass) { showError('login-error','Invalid username or password'); return; }
+  currentUser = user;
+  localStorage.setItem('sns_current','');
+  startApp(users[user].name);
+}
+
+function signupUser() {
+  const name = document.getElementById('signup-name').value.trim();
+  const user = document.getElementById('signup-username').value.trim().toLowerCase();
+  const pass = document.getElementById('signup-password').value;
+  if (!name || !user || !pass) { showError('signup-error','Please fill in all fields'); return; }
+  const users = JSON.parse(localStorage.getItem('sns_users') || '{}');
+  if (users[user]) { showError('signup-error','Username already taken'); return; }
+  users[user] = { name, password: pass, since: today() };
+  localStorage.setItem('sns_users', JSON.stringify(users));
+  currentUser = user;
+  startApp(name);
+}
+
+function showError(id, msg) {
+  const el = document.getElementById(id);
+  el.textContent = msg;
+  el.style.display = 'block';
+  setTimeout(() => el.style.display='none', 3000);
+}
+
+function logoutUser() {
+  currentUser = null;
+  document.getElementById('login-screen').classList.add('active');
+  document.getElementById('app-screen').classList.remove('active');
+  document.getElementById('login-username').value = '';
+  document.getElementById('login-password').value = '';
+}
+
+function startApp(name) {
+  document.getElementById('login-screen').classList.remove('active');
+  document.getElementById('app-screen').classList.add('active');
+  initApp(name);
+}
+
+// Auto-login if we stored user
+(function() {
+  // We don't auto-login for security; just show login screen
+})();
+
+// ============================================================
+// APP INIT
+// ============================================================
+let selectedDay = DAYS.indexOf(todayDow()) >= 0 ? DAYS.indexOf(todayDow()) : 0;
+
+function initApp(name) {
+  // Greeting
+  const hr = new Date().getHours();
+  const greet = hr < 12 ? 'Good morning' : hr < 17 ? 'Good afternoon' : 'Good evening';
+  document.getElementById('greeting-text').textContent = `${greet}, ${name.split(' ')[0]} 👋`;
+
+  // Avatar initials
+  const initials = name.split(' ').map(n=>n[0]).join('').toUpperCase().slice(0,2);
+  document.getElementById('user-avatar-top').textContent = initials;
+  document.getElementById('profile-avatar-initials').textContent = initials;
+  document.getElementById('profile-name-display').textContent = name;
+  document.getElementById('edit-display-name').value = name;
+
+  // Member since
+  const users = JSON.parse(localStorage.getItem('sns_users') || '{}');
+  if (users[currentUser]) {
+    document.getElementById('profile-since').textContent = `Member since ${users[currentUser].since}`;
+  }
+
+  buildWeekSelector();
+  renderWorkoutDay();
+  renderNutrition();
+  renderSupplements();
+  renderDashboard();
+  goToPage('dashboard');
+}
+
+// ============================================================
+// NAVIGATION
+// ============================================================
+function goToPage(page) {
+  document.querySelectorAll('.page').forEach(p => p.classList.remove('active'));
+  document.querySelectorAll('.nav-item').forEach(n => n.classList.remove('active'));
+  document.getElementById(`page-${page}`).classList.add('active');
+  const navMap = { dashboard:0, workout:1, nutrition:2, supplements:3, progress:4, profile:5 };
+  const navItems = document.querySelectorAll('.nav-item');
+  if (navMap[page] !== undefined && navItems[navMap[page]]) {
+    navItems[navMap[page]].classList.add('active');
+  }
+  if (page === 'progress') renderProgress();
+  if (page === 'supplements') renderSupplements();
+  if (page === 'dashboard') renderDashboard();
+}
+
+// ============================================================
+// WEEK SELECTOR
+// ============================================================
+function buildWeekSelector() {
+  const scroll = document.getElementById('week-scroll');
+  scroll.innerHTML = '';
+  const now = new Date();
+  DAYS.forEach((d, i) => {
+    const dateObj = new Date(now);
+    const diff = i - (now.getDay() === 0 ? 6 : now.getDay() - 1);
+    dateObj.setDate(now.getDate() + diff);
+    const hasWorkout = getExercises(i).length > 0;
+    const el = document.createElement('div');
+    el.className = `day-chip${i === selectedDay ? ' active' : ''}${hasWorkout ? ' has-workout' : ''}`;
+    el.innerHTML = `<span class="day-abbr">${d}</span><span class="day-num">${dateObj.getDate()}</span>`;
+    el.onclick = () => { selectedDay = i; buildWeekSelector(); renderWorkoutDay(); };
+    scroll.appendChild(el);
+  });
+}
+
+// ============================================================
+// WORKOUT DAY
+// ============================================================
+function getExercises(dayIdx) { return load(`exercises_${dayIdx}`, []); }
+function saveExercises(dayIdx, arr) { save(`exercises_${dayIdx}`, arr); }
+function getSplit(dayIdx) { return load(`split_${dayIdx}`, 'Rest Day'); }
+function saveSplitDay(dayIdx, val) { save(`split_${dayIdx}`, val); }
+
+function renderWorkoutDay() {
+  document.getElementById('workout-day-name').textContent = DAYS[selectedDay];
+  document.getElementById('split-badge-text').textContent = getSplit(selectedDay);
+
+  // Today's focus on dashboard
+  if (selectedDay === (new Date().getDay() === 0 ? 6 : new Date().getDay() - 1)) {
+    document.getElementById('today-split-preview').textContent = getSplit(selectedDay) + ' — ' + (getExercises(selectedDay).length || 'No') + ' exercises planned';
+  }
+
+  const exercises = getExercises(selectedDay);
+  const list = document.getElementById('exercise-list');
+
+  if (!exercises.length) {
+    list.innerHTML = `<div class="empty-state"><div class="empty-icon">🏋️</div><p>No exercises yet — tap + to add</p></div>`;
+    return;
+  }
+
+  list.innerHTML = '';
+  exercises.forEach((ex, i) => {
+    const prs = load('prs', {});
+    const isPR = prs[ex.name] && ex.weight && parseFloat(ex.weight) >= prs[ex.name];
+    const el = document.createElement('div');
+    el.className = `exercise-item${ex.done ? ' done-item' : ''}`;
+    el.innerHTML = `
+      <div class="exercise-check${ex.done ? ' done' : ''}" onclick="toggleExercise(${i})"></div>
+      <div class="exercise-info">
+        <div class="exercise-name">${ex.name} ${isPR ? '<span class="pr-badge">PR 🏆</span>' : ''}</div>
+        <div class="exercise-meta">${ex.sets} sets × ${ex.reps} reps${ex.weight ? ' · ' + ex.weight + ' lbs' : ''}</div>
+      </div>
+      <div class="exercise-actions">
+        <button class="btn-icon" onclick="openEditExercise(${i})" title="Edit">✏️</button>
+        <button class="btn-icon" style="color:#d44;" onclick="deleteExercise(${i})" title="Delete">🗑</button>
+      </div>
+    `;
+    list.appendChild(el);
+  });
+}
+
+function toggleExercise(idx) {
+  const exercises = getExercises(selectedDay);
+  exercises[idx].done = !exercises[idx].done;
+
+  // Check PR
+  const ex = exercises[idx];
+  if (exercises[idx].done && ex.weight) {
+    const prs = load('prs', {});
+    const prev = prs[ex.name] || 0;
+    if (parseFloat(ex.weight) > prev) {
+      prs[ex.name] = parseFloat(ex.weight);
+      save('prs', prs);
+      firePRBurst(ex.name, ex.weight);
+    }
+  }
+
+  saveExercises(selectedDay, exercises);
+  renderWorkoutDay();
+  renderDashboard();
+}
+
+function deleteExercise(idx) {
+  const exercises = getExercises(selectedDay);
+  exercises.splice(idx, 1);
+  saveExercises(selectedDay, exercises);
+  renderWorkoutDay();
+  buildWeekSelector();
+}
+
+// ============================================================
+// PR BURST
+// ============================================================
+function firePRBurst(name, weight) {
+  const overlay = document.getElementById('pr-burst');
+  document.getElementById('pr-burst-text').textContent = `${name} — ${weight} lbs!`;
+  overlay.classList.add('active');
+
+  // Confetti
+  overlay.innerHTML = `<div class="pr-burst-msg"><h3>🏆 New PR!</h3><p>${name} — ${weight} lbs!</p></div>`;
+  const colors = ['#d8cfe8','#b8aad4','#a3b07a','#7d8c5c','#f9f6ef','#ede9f5'];
+  for (let i = 0; i < 50; i++) {
+    const piece = document.createElement('div');
+    piece.className = 'confetti-piece';
+    piece.style.cssText = `left:${Math.random()*100}%;top:${Math.random()*30}%;background:${colors[~~(Math.random()*colors.length)]};animation-delay:${Math.random()*0.5}s;animation-duration:${1.5+Math.random()}s;transform:rotate(${Math.random()*360}deg);`;
+    overlay.appendChild(piece);
+  }
+
+  setTimeout(() => { overlay.classList.remove('active'); overlay.innerHTML = ''; }, 3000);
+}
+
+// ============================================================
+// MODALS
+// ============================================================
+function openSplitModal() {
+  const container = document.getElementById('split-options-list');
+  const current = getSplit(selectedDay);
+  container.innerHTML = SPLITS.map(s => `<div class="split-option${s===current?' selected':''}" onclick="selectSplitOption(this,'${s}')">${s}${s===current?' ✓':''}</div>`).join('');
+  document.getElementById('custom-split-input').value = '';
+  openModal('split-modal');
+}
+
+function selectSplitOption(el, val) {
+  document.querySelectorAll('.split-option').forEach(s => { s.classList.remove('selected'); s.textContent = s.textContent.replace(' ✓',''); });
+  el.classList.add('selected');
+  el.textContent += ' ✓';
+  document.getElementById('custom-split-input').value = '';
+  el._val = val;
+}
+
+function saveSplit() {
+  const custom = document.getElementById('custom-split-input').value.trim();
+  const selected = document.querySelector('.split-option.selected');
+  const val = custom || (selected ? (selected._val || selected.textContent.replace(' ✓','').trim()) : 'Rest Day');
+  saveSplitDay(selectedDay, val);
+  closeModal('split-modal');
+  renderWorkoutDay();
+  renderDashboard();
+}
+
+function openAddExerciseModal() {
+  ['ex-name','ex-sets','ex-reps','ex-weight'].forEach(id => document.getElementById(id).value = '');
+  openModal('add-exercise-modal');
+}
+
+function addExercise() {
+  const name = document.getElementById('ex-name').value.trim();
+  const sets = parseInt(document.getElementById('ex-sets').value);
+  const reps = parseInt(document.getElementById('ex-reps').value);
+  const weight = document.getElementById('ex-weight').value.trim();
+  if (!name || !sets || !reps) return;
+  const exercises = getExercises(selectedDay);
+  exercises.push({ name, sets, reps, weight: weight || '', done: false });
+  saveExercises(selectedDay, exercises);
+  closeModal('add-exercise-modal');
+  renderWorkoutDay();
+  buildWeekSelector();
+}
+
+function openEditExercise(idx) {
+  const ex = getExercises(selectedDay)[idx];
+  document.getElementById('edit-ex-index').value = idx;
+  document.getElementById('edit-ex-name').value = ex.name;
+  document.getElementById('edit-ex-sets').value = ex.sets;
+  document.getElementById('edit-ex-reps').value = ex.reps;
+  document.getElementById('edit-ex-weight').value = ex.weight || '';
+  openModal('edit-exercise-modal');
+}
+
+function saveEditExercise() {
+  const idx = parseInt(document.getElementById('edit-ex-index').value);
+  const exercises = getExercises(selectedDay);
+  exercises[idx] = {
+    name: document.getElementById('edit-ex-name').value.trim(),
+    sets: parseInt(document.getElementById('edit-ex-sets').value),
+    reps: parseInt(document.getElementById('edit-ex-reps').value),
+    weight: document.getElementById('edit-ex-weight').value.trim(),
+    done: exercises[idx].done
+  };
+  saveExercises(selectedDay, exercises);
+  closeModal('edit-exercise-modal');
+  renderWorkoutDay();
+}
+
+function openCardioModal() { openModal('cardio-modal'); }
+
+function addCardio() {
+  const type = document.getElementById('cardio-type').value;
+  const desc = document.getElementById('cardio-desc').value.trim() || type;
+  const dur = document.getElementById('cardio-duration').value;
+  const dist = document.getElementById('cardio-distance').value;
+  if (!dur) return;
+  const entries = load(`cardio_${today()}`, []);
+  const now = new Date();
+  entries.push({ type, desc, duration: parseInt(dur), distance: dist || '', time: now.toLocaleTimeString([], {hour:'2-digit',minute:'2-digit'}) });
+  save(`cardio_${today()}`, entries);
+  closeModal('cardio-modal');
+  renderCardio();
+}
+
+function renderCardio() {
+  const entries = load(`cardio_${today()}`, []);
+  const list = document.getElementById('cardio-list');
+  if (!entries.length) { list.innerHTML = `<div class="empty-state" style="padding:0.5rem 0;"><p>No cardio logged today</p></div>`; return; }
+  list.innerHTML = entries.map((e,i) => `
+    <div class="cardio-entry">
+      <div class="cardio-icon">${ICONS[e.type] || '🏃'}</div>
+      <div style="flex:1;">
+        <div style="font-size:0.93rem;font-weight:500;">${e.desc}</div>
+        <div style="font-size:0.78rem;color:var(--text-light);margin-top:2px;">${e.duration} min${e.distance ? ' · ' + e.distance + ' mi' : ''}</div>
+      </div>
+      <span class="timestamp">${e.time}</span>
+      <button class="btn-icon" style="color:#d44;" onclick="deleteCardio(${i})">✕</button>
+    </div>
+  `).join('');
+}
+
+function deleteCardio(i) {
+  const entries = load(`cardio_${today()}`, []);
+  entries.splice(i, 1);
+  save(`cardio_${today()}`, entries);
+  renderCardio();
+}
+
+// ============================================================
+// NUTRITION
+// ============================================================
+function renderNutrition() {
+  const waterGoal = load('water_goal', 128);
+  const proteinGoal = load('protein_goal', 150);
+  const waterToday = load(`water_${today()}`, 0);
+  const proteinToday = load(`protein_${today()}`, 0);
+
+  document.getElementById('water-goal-display').textContent = `${waterGoal} oz (${(waterGoal/128).toFixed(2)} gallons)`;
+  document.getElementById('protein-goal-display').textContent = `${proteinGoal}g`;
+
+  const wPct = Math.min(100, Math.round((waterToday/waterGoal)*100));
+  const pPct = Math.min(100, Math.round((proteinToday/proteinGoal)*100));
+
+  document.getElementById('water-fill').style.width = wPct + '%';
+  document.getElementById('water-value').textContent = `${waterToday} / ${waterGoal} oz`;
+  document.getElementById('water-gallons').textContent = `${(waterToday/128).toFixed(2)} / ${(waterGoal/128).toFixed(2)} gal`;
+
+  document.getElementById('protein-fill').style.width = pPct + '%';
+  document.getElementById('protein-value').textContent = `${proteinToday} / ${proteinGoal}g`;
+
+  document.getElementById('water-goal-input').value = waterGoal;
+  document.getElementById('protein-goal-input').value = proteinGoal;
+
+  // Dashboard stats
+  document.getElementById('dash-water').textContent = waterToday;
+  document.getElementById('dash-protein').textContent = proteinToday + 'g';
+}
+
+function addWater() {
+  const oz = parseInt(document.getElementById('water-input').value);
+  if (!oz || oz <= 0) return;
+  const val = load(`water_${today()}`, 0) + oz;
+  save(`water_${today()}`, val);
+  document.getElementById('water-input').value = '';
+  renderNutrition();
+}
+
+function quickAddWater(oz) {
+  const val = load(`water_${today()}`, 0) + oz;
+  save(`water_${today()}`, val);
+  renderNutrition();
+}
+
+function addProtein() {
+  const g = parseInt(document.getElementById('protein-input').value);
+  if (!g || g <= 0) return;
+  const val = load(`protein_${today()}`, 0) + g;
+  save(`protein_${today()}`, val);
+  document.getElementById('protein-input').value = '';
+  renderNutrition();
+}
+
+function saveNutritionGoals() {
+  const wg = parseInt(document.getElementById('water-goal-input').value);
+  const pg = parseInt(document.getElementById('protein-goal-input').value);
+  if (wg > 0) save('water_goal', wg);
+  if (pg > 0) save('protein_goal', pg);
+  renderNutrition();
+}
+
+// ============================================================
+// SUPPLEMENTS
+// ============================================================
+function openAddSupplementModal() {
+  document.getElementById('supp-name').value = '';
+  document.getElementById('supp-dose').value = '';
+  openModal('add-supplement-modal');
+}
+
+function addSupplement() {
+  const name = document.getElementById('supp-name').value.trim();
+  const dose = document.getElementById('supp-dose').value.trim();
+  if (!name) return;
+  const supps = load('supplements', []);
+  supps.push({ name, dose, streak: 0, lastChecked: '' });
+  save('supplements', supps);
+  closeModal('add-supplement-modal');
+  renderSupplements();
+}
+
+function renderSupplements() {
+  const supps = load('supplements', []);
+  const list = document.getElementById('supplement-list');
+  if (!supps.length) {
+    list.innerHTML = `<div class="empty-state"><div class="empty-icon">💊</div><p>Add your supplements to track streaks</p></div>`;
+    renderDashboardSupps(supps);
+    return;
+  }
+
+  list.innerHTML = supps.map((s,i) => {
+    const checkedToday = s.lastChecked === today();
+    return `
+      <div class="supplement-item">
+        <div class="exercise-check${checkedToday?' done':''}" onclick="checkSupplement(${i})" style="border-radius:10px;"></div>
+        <div style="flex:1;">
+          <div style="font-size:0.93rem;font-weight:500;">${s.name}</div>
+          <div style="font-size:0.78rem;color:var(--text-light);margin-top:1px;">${s.dose}</div>
+        </div>
+        <div class="streak-badge">🔥 ${s.streak}d</div>
+        <button class="btn-icon" style="color:#d44;margin-left:0.3rem;" onclick="deleteSupp(${i})">🗑</button>
+      </div>
+    `;
+  }).join('');
+  renderDashboardSupps(supps);
+}
+
+function checkSupplement(idx) {
+  const supps = load('supplements', []);
+  const s = supps[idx];
+  const prevDate = new Date(s.lastChecked);
+  const todayDate = new Date(today());
+  const diff = Math.round((todayDate - prevDate) / (1000*60*60*24));
+
+  if (s.lastChecked === today()) {
+    s.lastChecked = '';
+    s.streak = Math.max(0, s.streak - 1);
+  } else {
+    s.lastChecked = today();
+    s.streak = diff === 1 ? s.streak + 1 : 1;
+  }
+  supps[idx] = s;
+  save('supplements', supps);
+  renderSupplements();
+}
+
+function deleteSupp(idx) {
+  const supps = load('supplements', []);
+  supps.splice(idx, 1);
+  save('supplements', supps);
+  renderSupplements();
+}
+
+function renderDashboardSupps(supps) {
+  const el = document.getElementById('dash-supplements');
+  if (!supps.length) { el.innerHTML = `<div class="empty-state" style="padding:0.5rem 0;"><p>No supplements tracked yet</p></div>`; return; }
+  el.innerHTML = supps.map(s => `
+    <div style="display:flex;align-items:center;justify-content:space-between;padding:0.5rem 0;border-bottom:1px solid rgba(216,207,232,0.3);">
+      <span style="font-size:0.9rem;font-weight:500;">${s.name}</span>
+      <div style="display:flex;align-items:center;gap:0.5rem;">
+        <span style="font-size:0.78rem;color:var(--text-light);">${s.dose}</span>
+        <div class="streak-badge">🔥 ${s.streak}d</div>
+      </div>
+    </div>
+  `).join('');
+}
+
+// ============================================================
+// DASHBOARD
+// ============================================================
+function renderDashboard() {
+  // Workout count this week
+  let wCount = 0;
+  DAYS.forEach((_,i) => { if (getExercises(i).some(e => e.done)) wCount++; });
+  document.getElementById('dash-workouts').textContent = wCount;
+
+  // Streak (days with any done exercise this week)
+  document.getElementById('dash-streak').textContent = wCount;
+
+  // Today's focus
+  const todayIdx = new Date().getDay() === 0 ? 6 : new Date().getDay() - 1;
+  const split = getSplit(todayIdx);
+  const exCount = getExercises(todayIdx).length;
+  const doneCount = getExercises(todayIdx).filter(e=>e.done).length;
+  document.getElementById('today-split-preview').textContent = `${split} · ${doneCount}/${exCount} exercises done`;
+
+  renderNutrition();
+  const supps = load('supplements', []);
+  renderDashboardSupps(supps);
+}
+
+// ============================================================
+// PROGRESS
+// ============================================================
+function renderProgress() {
+  const photos = load('photos', []);
+  const grid = document.getElementById('photos-grid');
+  grid.innerHTML = '';
+
+  photos.forEach((p, i) => {
+    const el = document.createElement('div');
+    el.className = 'photo-thumb';
+    el.innerHTML = `<img src="${p.src}"><div class="photo-date">${p.date}</div>`;
+    grid.appendChild(el);
+  });
+
+  // Add button
+  const addBtn = document.createElement('div');
+  addBtn.className = 'add-photo-btn';
+  addBtn.innerHTML = `<span class="plus">+</span><span>Add Photo</span>`;
+  addBtn.onclick = triggerPhotoUpload;
+  grid.appendChild(addBtn);
+
+  // PR list
+  const prs = load('prs', {});
+  const prList = document.getElementById('pr-list');
+  const keys = Object.keys(prs);
+  if (!keys.length) {
+    prList.innerHTML = `<div class="empty-state" style="padding:1rem 0;"><p>Log workouts with weights to track PRs</p></div>`;
+    return;
+  }
+  prList.innerHTML = keys.map(k => `
+    <div style="display:flex;align-items:center;justify-content:space-between;padding:0.7rem 0;border-bottom:1px solid rgba(216,207,232,0.3);">
+      <div>
+        <div style="font-size:0.93rem;font-weight:500;">${k}</div>
+      </div>
+      <div style="text-align:right;">
+        <div style="font-family:'Cormorant Garamond',serif;font-size:1.3rem;font-weight:600;color:var(--lavender-darker);">${prs[k]} lbs</div>
+        <div class="pr-badge" style="display:inline-block;">PR 🏆</div>
+      </div>
+    </div>
+  `).join('');
+}
+
+function triggerPhotoUpload() { document.getElementById('file-input').click(); }
+
+function handlePhotoUpload(e) {
+  const file = e.target.files[0];
+  if (!file) return;
+  const reader = new FileReader();
+  reader.onload = function(ev) {
+    const photos = load('photos', []);
+    photos.unshift({ src: ev.target.result, date: today() });
+    save('photos', photos);
+    renderProgress();
+  };
+  reader.readAsDataURL(file);
+  e.target.value = '';
+}
+
+// Profile avatar
+function triggerAvatarUpload() { document.getElementById('avatar-input').click(); }
+
+function handleAvatarUpload(e) {
+  const file = e.target.files[0];
+  if (!file) return;
+  const reader = new FileReader();
+  reader.onload = function(ev) {
+    save('avatar', ev.target.result);
+    document.getElementById('profile-avatar-img').src = ev.target.result;
+    document.getElementById('profile-avatar-img').style.display = 'block';
+    document.getElementById('profile-avatar-initials').style.display = 'none';
+  };
+  reader.readAsDataURL(file);
+}
+
+function saveProfileName() {
+  const name = document.getElementById('edit-display-name').value.trim();
+  if (!name) return;
+  const users = JSON.parse(localStorage.getItem('sns_users') || '{}');
+  if (users[currentUser]) { users[currentUser].name = name; localStorage.setItem('sns_users', JSON.stringify(users)); }
+  document.getElementById('profile-name-display').textContent = name;
+  const initials = name.split(' ').map(n=>n[0]).join('').toUpperCase().slice(0,2);
+  document.getElementById('user-avatar-top').textContent = initials;
+  document.getElementById('profile-avatar-initials').textContent = initials;
+}
+
+// ============================================================
+// DARK MODE
+// ============================================================
+function toggleDarkMode(btn) {
+  btn.classList.toggle('on');
+  const isDark = btn.classList.contains('on');
+  document.documentElement.style.setProperty('--lavender-pale', isDark ? '#1e1b26' : '#f5f2fb');
+  document.documentElement.style.setProperty('--white', isDark ? '#2a2535' : '#ffffff');
+  document.documentElement.style.setProperty('--ivory', isDark ? '#231f2e' : '#f9f6ef');
+  document.documentElement.style.setProperty('--text-dark', isDark ? '#e8e4f0' : '#2d2a35');
+  document.documentElement.style.setProperty('--text-mid', isDark ? '#b8b0cc' : '#5a5568');
+  document.documentElement.style.setProperty('--text-light', isDark ? '#8a829a' : '#8a8299');
+}
+
+// ============================================================
+// MODAL HELPERS
+// ============================================================
+function openModal(id) { document.getElementById(id).classList.add('active'); }
+function closeModal(id) { document.getElementById(id).classList.remove('active'); }
+
+// Close modal on overlay click
+document.querySelectorAll('.modal-overlay').forEach(overlay => {
+  overlay.addEventListener('click', function(e) {
+    if (e.target === this) closeModal(this.id);
+  });
+});
+
+// Init cardio render on page load if workout page open
+document.addEventListener('DOMContentLoaded', () => {
+  renderCardio();
+});
+</script>
+</body>
+</html>
